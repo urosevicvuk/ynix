@@ -44,10 +44,7 @@
 
     networking.hostName = "firelink1";
 
-    # RKE2 parked until the network is final (mesh0 + node-ip). It bootstrapped
-    # once on 192.168.0.38 and etcd broke when the IP changed: wipe
-    # /var/lib/rancher/rke2/server before turning it back on.
-    services.rke2.enable = lib.mkForce false;
+    # RKE2: the first server, it creates the cluster (rke2.nix has the rest).
 
     ynix.mesh = {
       address = "10.10.0.1";

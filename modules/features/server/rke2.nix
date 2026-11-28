@@ -2,10 +2,14 @@
 # Every node is a server: control plane + etcd + workloads. CIS profile, no
 # bundled CNI / kube-proxy / ingress: ykube installs Cilium and Envoy Gateway.
 #
-# First server (firelink1): nothing extra, it creates the cluster.
-# Others join with, in their host config:
-#   services.rke2.serverAddr = "https://firelink1:9345";
-#   services.rke2.tokenFile = "/var/lib/rancher/rke2/token";  # copy of firelink1:/var/lib/rancher/rke2/server/token
+# Every node reads the cluster token from /var/lib/rancher/token (root, 0600,
+# the same on all nodes; outside rke2's data dir so a wipe keeps it). The
+# first server (firelink1) creates the cluster with it; the others join with,
+# in their host config:
+#   services.rke2.serverAddr = "https://10.10.0.1:9345";
+#
+# With the mesh module, node-ip (kubelet, etcd peers) is the node's mesh0
+# address.
 #
 # On a node: sudo -i, then kubectl / crictl / etcdctl work as is (env below).
 {self, ...}: {
@@ -13,11 +17,13 @@
 
   flake.nixosModules.rke2 = {
     config,
+    options,
     lib,
     pkgs,
     ...
   }: let
     yaml = pkgs.formats.yaml {};
+    mesh = options ? ynix.mesh;
 
     # Pod Security: RKE2's CIS profile would enforce `restricted` on every
     # namespace. Enforce `baseline` instead (warn/audit at restricted);
@@ -54,9 +60,14 @@
       cluster-cidr = "10.244.0.0/16";
       service-cidr = "10.96.0.0/16";
       cluster-dns = "10.96.0.10";
-      tls-san = [config.networking.hostName "${config.networking.hostName}.lan" "127.0.0.1" "localhost"];
+      tls-san =
+        [config.networking.hostName "${config.networking.hostName}.lan" "127.0.0.1" "localhost"]
+        ++ lib.optionals mesh [config.ynix.mesh.address "${config.networking.hostName}-mesh"];
 
       disable-kube-proxy = true; # Cilium replaces it
+      # No bundled ingress (Traefik is the default since 1.36): ykube runs
+      # Envoy Gateway.
+      ingress-controller = ["none"];
       pod-security-admission-config-file = "/etc/rancher/rke2/pod-security.yaml";
       write-kubeconfig-mode = "0644"; # like k3s on the old firelink
 
@@ -82,12 +93,20 @@
       configPath = rke2Config;
       cni = "none";
       cisHardening = true;
-      disable = ["rke2-ingress-nginx"];
       gracefulNodeShutdown.enable = true;
+      tokenFile = "/var/lib/rancher/token";
+      nodeIP = lib.mkIf mesh config.ynix.mesh.address;
+      # Rook-Ceph's failure domain (one copy per zone = per host). Only applied
+      # when the node registers; label an existing node with kubectl.
+      nodeLabel = ["topology.kubernetes.io/zone=${config.networking.hostName}"];
     };
 
-    # Same kernel line as the old k3s firelink.
-    boot.kernelPackages = lib.mkForce pkgs.linuxPackages_6_12;
+    # The nixpkgs default LTS kernel, not ynix's linuxPackages_latest: storage
+    # nodes nobody can walk up to want the conservative line, and this follows
+    # it to the next LTS with nixpkgs. Ceph CSI maps RBD with this kernel's
+    # client, which can't use aes256k cephx keys (ykube rook-ceph
+    # cluster-values.yaml). Roll out with remote-boot.nix's boot counting.
+    boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
 
     # Ceph CSI maps RBD volumes in the kernel; its pods can't modprobe on
     # NixOS, so load the modules up front and give them a /lib/modules.

@@ -44,14 +44,8 @@
 
     networking.hostName = "firelink2";
 
-    # RKE2 stays off until this node joins firelink1 (remote, over Tailscale):
-    # copy firelink1:/var/lib/rancher/rke2/server/token to
-    # /var/lib/rancher/rke2/token here, then replace these lines with
-    #   services.rke2.serverAddr = "https://firelink1:9345";
-    #   services.rke2.tokenFile = "/var/lib/rancher/rke2/token";
-    # Started on its own it creates a separate one-node cluster (it did once,
-    # on 192.168.0.39: wipe /var/lib/rancher/rke2/server before joining).
-    services.rke2.enable = lib.mkForce false;
+    # RKE2: joins firelink1's cluster over the mesh (rke2.nix has the rest).
+    services.rke2.serverAddr = "https://10.10.0.1:9345";
     # Must match the installer's /etc/nixos/configuration.nix.
     system.stateVersion = "26.05";
 
