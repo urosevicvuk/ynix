@@ -124,6 +124,11 @@
       "vm.max_map_count" = 262144;
     };
 
+    # Keep the node's own resolv.conf: the kubelet hands it to pods and CoreDNS
+    # forwards to it, and with tailnet MagicDNS on (needed for the tailnet
+    # HTTPS certs) tailscaled would replace it with 100.100.100.100.
+    services.tailscale.extraSetFlags = ["--accept-dns=false"];
+
     # The kubelet refuses to run with swap.
     swapDevices = lib.mkForce [];
     zramSwap.enable = lib.mkForce false;
