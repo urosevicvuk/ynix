@@ -37,6 +37,7 @@
       self.nixosModules.server
       self.nixosModules.sops
       self.nixosModules.mesh
+      self.nixosModules.remote-boot
     ];
 
     networking.hostName = "firelink3";

@@ -38,6 +38,7 @@
       self.nixosModules.server
       self.nixosModules.sops
       self.nixosModules.mesh
+      self.nixosModules.remote-boot
 
       self.nixosModules.x3650m5
     ];
