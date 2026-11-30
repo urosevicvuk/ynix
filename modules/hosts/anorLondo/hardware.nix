@@ -1,5 +1,5 @@
 {
-  flake.nixosModules.anorLondo = {
+  flake.nixosModules.anorlondo = {
     config,
     lib,
     pkgs,

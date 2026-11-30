@@ -3,11 +3,11 @@
   inputs,
   ...
 }: {
-  flake.nixosConfigurations.anorLondo = inputs.nixpkgs.lib.nixosSystem {
-    modules = [self.nixosModules.anorLondo];
+  flake.nixosConfigurations.anorlondo = inputs.nixpkgs.lib.nixosSystem {
+    modules = [self.nixosModules.anorlondo];
   };
 
-  flake.nixosModules.anorLondo = {
+  flake.nixosModules.anorlondo = {
     pkgs,
     lib,
     config,
@@ -27,7 +27,7 @@
       self.nixosModules.sops
     ];
 
-    networking.hostName = "anorLondo";
+    networking.hostName = "anorlondo";
     system.stateVersion = "26.05";
 
     powerManagement.cpuFreqGovernor = "performance";
