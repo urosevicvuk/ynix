@@ -96,7 +96,7 @@
 
         KEYTIMEOUT=1
 
-        KUBECONFIG=~/.kube/firelink.kubeconfig
+        export KUBECONFIG=~/.kube/ykube.kubeconfig
 
         zstyle ':fzf-tab:*' use-fzf-default-opts yes
 

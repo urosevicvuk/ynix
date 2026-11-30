@@ -30,7 +30,7 @@
         };
       };
       extraEnv = ''
-        $env.KUBECONFIG = ($env.HOME + "/.kube/firelink.kubeconfig")
+        $env.KUBECONFIG = ($env.HOME + "/.kube/ykube.kubeconfig")
       '';
 
       extraConfig = ''
