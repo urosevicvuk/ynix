@@ -29,7 +29,7 @@
 
       statusline.lualine = {
         enable = true;
-        theme = lib.mkForce theme.nvim-lualine-theme;
+        setupOpts.options.theme = lib.mkForce theme.nvim-lualine-theme;
       };
 
       ui = {

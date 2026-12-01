@@ -3,9 +3,9 @@
   inputs,
   ...
 }: {
-  flake.nixosModules.desktop.imports = [self.nixosModules.dms-shell];
+  flake.nixosModules.desktop.imports = [self.nixosModules.dux-shell];
 
-  flake.nixosModules.dms-shell = {
+  flake.nixosModules.dux-shell = {
     config,
     pkgs,
     ...
@@ -38,19 +38,19 @@
       };
     };
 
-    programs.dsearch.enable = true;
+    programs.dux-search.enable = true;
 
-    services.displayManager.dms-greeter = {
+    services.displayManager.dux-greeter = {
       enable = true;
       compositor.name = "niri";
 
       configHome = "/home/${config.preferences.username}";
     };
 
-    home-manager.sharedModules = [self.homeModules.dms-shell];
+    home-manager.sharedModules = [self.homeModules.dux-shell];
   };
 
-  flake.homeModules.dms-shell = {
+  flake.homeModules.dux-shell = {
     imports = [
       inputs.dms.homeModules.dank-material-shell
       inputs.dms-plugin-registry.homeModules.default
