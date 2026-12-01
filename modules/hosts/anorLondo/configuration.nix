@@ -43,7 +43,7 @@
         solaar
         piper
 
-        inputs.deadlock-mod-manager.packages.${pkgs.stdenv.hostPlatform.system}.nightly
+        grimoire-deadlock
       ];
 
       programs.niri.settings.input.keyboard.xkb.variant = lib.mkForce ",latinyz,yz";
