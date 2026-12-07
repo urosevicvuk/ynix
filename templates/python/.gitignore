@@ -1,12 +1,9 @@
+.devenv*
+.direnv/
+devenv.local.nix
+devenv.local.yaml
 .venv/
 __pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.ipynb_checkpoints/
-
-.direnv/
+*.pyc
 result
 result-*
-
-.pre-commit-config.yaml

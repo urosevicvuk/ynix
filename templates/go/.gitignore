@@ -1,9 +1,6 @@
-/bin/
-*.test
-*.out
-
+.devenv*
 .direnv/
+devenv.local.nix
+devenv.local.yaml
 result
 result-*
-
-.pre-commit-config.yaml

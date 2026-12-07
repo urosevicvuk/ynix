@@ -2,10 +2,11 @@
   self,
   inputs,
   ...
-}: {
-  flake.nixosModules.system.imports = [self.nixosModules.nix];
+}:
+{
+  flake.nixosModules.system.imports = [ self.nixosModules.nix ];
 
-  flake.nixosModules.nix = {config, ...}: {
+  flake.nixosModules.nix = { config, ... }: {
     nixpkgs.config = {
       allowUnfree = true;
 
@@ -16,8 +17,13 @@
     };
 
     nix = {
-      nixPath = ["nixpkgs=${inputs.nixpkgs}"];
+      nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
       channel.enable = false;
+      registry.ynix.to = {
+        type = "github";
+        owner = "urosevicvuk";
+        repo = "ynix";
+      };
       extraOptions = "warn-dirty = false";
       settings = {
         auto-optimise-store = true;
@@ -60,10 +66,18 @@
       allowReboot = false;
     };
 
-    home-manager.sharedModules = [self.homeModules.nix];
+    home-manager.sharedModules = [ self.homeModules.nix ];
   };
 
-  flake.homeModules.nix = {...}: {
+  flake.homeModules.nix = { pkgs, ... }: {
+    home.packages = with pkgs; [
+      nix-diff
+      nix-fast-build
+      nix-output-monitor
+      nix-tree
+      nvd
+    ];
+
     programs = {
       nix-search-tv = {
         enable = true;

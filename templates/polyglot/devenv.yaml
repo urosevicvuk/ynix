@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
+inputs:
+  nixpkgs:
+    url: github:cachix/devenv-nixpkgs/rolling
+  treefmt-nix:
+    url: github:numtide/treefmt-nix
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  rust-overlay:
+    url: github:oxalica/rust-overlay
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  ynix:
+    url: github:urosevicvuk/ynix
+    flake: false
+
+# Keep only the language profiles this repo uses:
+imports:
+  - ynix/dev/base
+  - ynix/dev/rust
+  - ynix/dev/go
+  - ynix/dev/python
+
+# Uncomment once you declare secrets in secretspec.toml:
+# secretspec:
+#   enable: true
+#   provider: keyring
+#   profile: default

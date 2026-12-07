@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - uses: cachix/cachix-action@v15
+        with:
+          name: devenv
+
+      - name: Run devenv test
+        env:
+          SECRETSPEC_PROVIDER: env
+        run: nix run nixpkgs#devenv -- --no-tui test
