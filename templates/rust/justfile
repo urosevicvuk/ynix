@@ -1,0 +1,71 @@
+set shell := ["nu", "-c"]
+
+# List available tasks
+default:
+    @just --list
+
+# Format all files with treefmt
+fmt:
+    treefmt
+
+# Verify formatting without modifying files
+fmt-check:
+    treefmt --fail-on-change --no-cache
+
+# Fast cargo check across all targets
+check:
+    cargo check --all-targets --all-features
+
+# Clippy with warnings denied
+lint:
+    cargo clippy --all-targets --all-features -- -D warnings
+
+# Run unit/integration tests via nextest and doc-tests for lib crates
+test:
+    cargo nextest run --no-tests=pass
+    let has_lib = (
+      cargo metadata --no-deps --format-version 1
+      | from json
+      | get packages
+      | each { $in.targets }
+      | flatten
+      | any { $in.kind | any { $in == "lib" or $in == "proc-macro" } }
+    )
+    if $has_lib {
+      cargo test --doc
+    }
+
+# Audit advisories, licenses, and bans via cargo-deny (when deny.toml exists)
+audit:
+    if ("deny.toml" | path exists) {
+      cargo deny check
+    } else {
+      print "No deny.toml found; skipping cargo-deny."
+    }
+
+# Build release artifacts
+build:
+    cargo build --release
+
+# Build the OCI container image via Nix
+image:
+    nix build .#image --print-build-logs
+
+# Run all fast local checks
+ci: fmt-check lint test audit
+    print $"(ansi green_bold)All local CI checks passed.(ansi reset)"
+
+# Run full hermetic Nix flake checks (matches GitHub Actions)
+nix-check:
+    nix flake check --print-build-logs
+
+# Remove target/ and report reclaimed disk space
+nuke-target:
+    let dir = ("{{justfile_directory()}}" | path join target)
+    if ($dir | path exists) {
+      let size = (du $dir | get 0.physical)
+      rm -rf $dir
+      print $"Removed target/ ($size)"
+    } else {
+      print "No target/ directory found."
+    }

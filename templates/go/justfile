@@ -1,0 +1,45 @@
+set shell := ["nu", "-c"]
+
+# List available tasks
+default:
+    @just --list
+
+# Format all files with treefmt
+fmt:
+    treefmt
+
+# Verify formatting without modifying files
+fmt-check:
+    treefmt --fail-on-change --no-cache
+
+# Lint Go packages via golangci-lint
+lint:
+    golangci-lint run ./...
+
+# Run Go tests with race detector via gotestsum
+test:
+    gotestsum -- -race ./...
+
+# Check for known Go vulnerabilities
+vuln:
+    govulncheck ./...
+
+# Tidy go.mod and go.sum
+tidy:
+    go mod tidy
+
+# Build all Go packages
+build:
+    go build ./...
+
+# Build the OCI container image via Nix
+image:
+    nix build .#image --print-build-logs
+
+# Run all fast local checks
+ci: fmt-check lint test
+    print $"(ansi green_bold)All local CI checks passed.(ansi reset)"
+
+# Run full hermetic Nix flake checks (matches GitHub Actions)
+nix-check:
+    nix flake check --print-build-logs

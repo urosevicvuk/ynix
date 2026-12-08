@@ -3,70 +3,79 @@
   flake.templates = {
     rust = {
       path = ../../templates/rust;
-      description = "Rust app: self-contained devenv (rust-overlay, mold/wild, bacon, nextest, deny, secretspec, Nushell tasks)";
+      description = "Rust project: flake-parts + Crane + rust-overlay (mold/wild, bacon, nextest, deny, container image, Nushell justfile)";
       welcomeText = ''
-        # => Rust project (devenv + Nushell tasks + SecretSpec)
+        # => Rust project (flake-parts + Crane + rust-overlay + Nushell justfile)
 
         Next steps:
 
             jj git init --colocate
-            direnv allow                          # or: devenv shell
-            cargo init
-            devenv tasks list                     # inspect Nushell tasks
-            devenv test                           # run fmt + clippy + nextest + deny
-
-        Optional profiles:
-
-            devenv shell -P nightly               # switch to Rust nightly
-            devenv shell -P wild                  # use the Rust `wild` linker
-      '';
-    };
-
-    rust-crate = {
-      path = ../../templates/rust-crate;
-      description = "Publishable Rust crate: flake-parts + Crane packaging/checks + self-contained devenv DX";
-      welcomeText = ''
-        # => Publishable Rust crate (flake-parts + Crane + devenv)
-
-        Next steps:
-
-            jj git init --colocate
-            direnv allow                          # or: devenv shell
+            direnv allow                          # or: nix develop
             cargo init
             cargo generate-lockfile
-            nix flake check                       # Crane build + clippy + nextest
+            jj status                             # snapshot files so Nix flake sees them
+            just                                  # inspect Nushell tasks
+            nix flake check                       # fmt + devShell + Crane build + clippy + nextest
+            nix build .#image                     # build OCI container image
+
+        Optional devShells:
+
+            nix develop .#nightly                 # switch to Rust nightly
+            nix develop .#wild                    # use the Rust `wild` linker
       '';
     };
 
     go = {
       path = ../../templates/go;
-      description = "Go app: self-contained devenv (go, gopls, golangci-lint, delve, gofumpt, secretspec, Nushell tasks)";
+      description = "Go project: flake-parts + buildGoModule (gopls, golangci-lint, delve, gofumpt, gotestsum, govulncheck, container image)";
       welcomeText = ''
-        # => Go project (devenv + Nushell tasks + SecretSpec)
+        # => Go project (flake-parts + buildGoModule + Nushell justfile)
 
         Next steps:
 
             jj git init --colocate
-            direnv allow
+            direnv allow                          # or: nix develop
             go mod init <module-path>
-            devenv tasks list
-            devenv test                           # fmt + golangci-lint + go test -race
+            jj status                             # snapshot files so Nix flake sees them
+            just                                  # inspect Nushell tasks
+            nix flake check                       # fmt + devShell + build/test -race + golangci-lint
+            nix build .#image                     # build OCI container image
       '';
     };
 
     python = {
       path = ../../templates/python;
-      description = "Python app: self-contained devenv (uv, ruff, ty, secretspec, Nushell tasks)";
+      description = "Python project: flake-parts + uv/ruff/ty + buildPythonApplication (container image, Nushell justfile)";
       welcomeText = ''
-        # => Python project (devenv + uv/ruff/ty + Nushell tasks + SecretSpec)
+        # => Python project (flake-parts + uv/ruff/ty + Nushell justfile)
 
         Next steps:
 
             jj git init --colocate
-            direnv allow
+            direnv allow                          # or: nix develop
             uv init --package
-            devenv tasks list
-            devenv test                           # fmt + ruff + ty + pytest
+            jj status                             # snapshot files so Nix flake sees them
+            just                                  # inspect Nushell tasks
+            nix flake check                       # fmt + devShell + build/pytest + ruff + ty
+            nix build .#image                     # build OCI container image
+      '';
+    };
+
+    any = {
+      path = ../../templates/any;
+      description = "Language-agnostic scaffolding: flake-parts + treefmt + callPackage + container image + CI + Nushell justfile";
+      welcomeText = ''
+        # => Language-agnostic Nix flake (flake-parts + treefmt + container image)
+
+        Next steps:
+
+            jj git init --colocate
+            direnv allow                          # or: nix develop
+            just                                  # inspect Nushell tasks
+            nix flake check                       # fmt + devShell + build
+            nix build .#image                     # build OCI container image
+
+        Customize nix/package.nix, nix/shell.nix, and flake.nix for your stack.
       '';
     };
   };

@@ -17,6 +17,7 @@
       dust # disk usage analyzer
       hyperfine # CLI benchmarking
       jaq # Rust jq clone
+      just # command runner (paired with Nushell in templates)
       procs # modern ps
       sd # modern sed
       taplo # TOML formatter & CLI

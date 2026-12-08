@@ -1,0 +1,49 @@
+set shell := ["nu", "-c"]
+
+# List available tasks
+default:
+    @just --list
+
+# Format all files with treefmt
+fmt:
+    treefmt
+
+# Verify formatting without modifying files
+fmt-check:
+    treefmt --fail-on-change --no-cache
+
+# Sync Python virtualenv via uv
+sync:
+    uv sync
+
+# Lint Python sources via ruff
+lint:
+    ruff check .
+
+# Type-check Python sources via ty
+typecheck:
+    ty check
+
+# Run pytest via uv (when tests/ exists)
+test:
+    if ("tests" | path exists) {
+      uv run pytest
+    } else {
+      print "No tests/ directory found; skipping pytest."
+    }
+
+# Build the Python package via Nix
+build:
+    nix build --print-build-logs
+
+# Build the OCI container image via Nix
+image:
+    nix build .#image --print-build-logs
+
+# Run all fast local checks
+ci: fmt-check lint typecheck test
+    print $"(ansi green_bold)All local CI checks passed.(ansi reset)"
+
+# Run full hermetic Nix flake checks (matches GitHub Actions)
+nix-check:
+    nix flake check --print-build-logs

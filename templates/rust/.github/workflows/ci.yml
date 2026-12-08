@@ -11,13 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/nix-installer-action@v23
 
-      - uses: cachix/cachix-action@v15
-        with:
-          name: devenv
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
 
-      - name: Run devenv test (fmt, clippy, nextest, deny)
-        env:
-          SECRETSPEC_PROVIDER: env
-        run: nix run nixpkgs#devenv -- --no-tui test
+      - name: Run Nix flake checks
+        run: nix flake check --print-build-logs

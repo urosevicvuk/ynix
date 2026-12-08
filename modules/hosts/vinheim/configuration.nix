@@ -204,6 +204,12 @@ in {
           vmDerivationName = "devops-lab-ova";
           memorySize = 4096;
           baseImageFreeSpace = 20 * 1024;
+          # The OVA build makes disk.vdi on the way and throws it away after the
+          # export; keep it next to the OVA, for a VM made by hand (New VM,
+          # Linux, attach an existing disk), like the OS course VMs.
+          postExportCommands = ''
+            mv disk.vdi "$out/devops-x86_64.vdi"
+          '';
           params = {
             cpus = 2;
             natpf1 = [
@@ -242,8 +248,13 @@ in {
       lib.optionalAttrs (system == "x86_64-linux") {
         vinheim-ova = self.nixosConfigurations.vinheim.config.system.build.images.virtualbox;
       }
-      // lib.optionalAttrs (system == "aarch64-linux") {
+      // lib.optionalAttrs (system == "aarch64-linux") rec {
         vinheim-qcow2 = self.nixosConfigurations.vinheim-aarch64.config.system.build.images.qemu-efi;
+        # The same disk for VirtualBox on Apple Silicon (7.1+, ARM guests, EFI).
+        vinheim-vdi = pkgs.runCommand "devops-aarch64-vdi" {nativeBuildInputs = [pkgs.qemu-utils];} ''
+          mkdir -p $out
+          qemu-img convert -O vdi ${vinheim-qcow2}/*.qcow2 $out/devops-aarch64.vdi
+        '';
       };
 
     devShells.devops = pkgs.mkShell {packages = tools pkgs;};
