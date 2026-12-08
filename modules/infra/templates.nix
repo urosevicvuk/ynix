@@ -1,8 +1,9 @@
-{ ... }: {
+{ ... }:
+{
   flake.templates = {
     rust = {
       path = ../../templates/rust;
-      description = "Rust app: composable devenv (rust-overlay, mold/wild, bacon, nextest, deny, secretspec, Nushell tasks)";
+      description = "Rust app: self-contained devenv (rust-overlay, mold/wild, bacon, nextest, deny, secretspec, Nushell tasks)";
       welcomeText = ''
         # => Rust project (devenv + Nushell tasks + SecretSpec)
 
@@ -15,6 +16,7 @@
             devenv test                           # run fmt + clippy + nextest + deny
 
         Optional profiles:
+
             devenv shell -P nightly               # switch to Rust nightly
             devenv shell -P wild                  # use the Rust `wild` linker
       '';
@@ -22,7 +24,7 @@
 
     rust-crate = {
       path = ../../templates/rust-crate;
-      description = "Publishable Rust crate: flake-parts + Crane packaging/checks + composable devenv DX";
+      description = "Publishable Rust crate: flake-parts + Crane packaging/checks + self-contained devenv DX";
       welcomeText = ''
         # => Publishable Rust crate (flake-parts + Crane + devenv)
 
@@ -38,7 +40,7 @@
 
     go = {
       path = ../../templates/go;
-      description = "Go app: composable devenv (go, gopls, golangci-lint, delve, gofumpt, secretspec, Nushell tasks)";
+      description = "Go app: self-contained devenv (go, gopls, golangci-lint, delve, gofumpt, secretspec, Nushell tasks)";
       welcomeText = ''
         # => Go project (devenv + Nushell tasks + SecretSpec)
 
@@ -54,7 +56,7 @@
 
     python = {
       path = ../../templates/python;
-      description = "Python app: composable devenv (uv, ruff, ty, secretspec, Nushell tasks)";
+      description = "Python app: self-contained devenv (uv, ruff, ty, secretspec, Nushell tasks)";
       welcomeText = ''
         # => Python project (devenv + uv/ruff/ty + Nushell tasks + SecretSpec)
 
@@ -65,21 +67,6 @@
             uv init --package
             devenv tasks list
             devenv test                           # fmt + ruff + ty + pytest
-      '';
-    };
-
-    polyglot = {
-      path = ../../templates/polyglot;
-      description = "Polyglot app: compose any mix of Rust, Go, and Python devenv profiles";
-      welcomeText = ''
-        # => Polyglot project (Rust + Go + Python via devenv imports)
-
-        Next steps:
-
-            # Remove unused language imports in devenv.yaml
-            jj git init --colocate
-            direnv allow
-            devenv tasks list
       '';
     };
   };

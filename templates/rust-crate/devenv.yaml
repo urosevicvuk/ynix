@@ -12,10 +12,3 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
-  ynix:
-    url: github:urosevicvuk/ynix
-    flake: false
-
-imports:
-  - ynix/dev/base
-  - ynix/dev/rust

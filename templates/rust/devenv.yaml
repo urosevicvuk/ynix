@@ -12,13 +12,6 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
-  ynix:
-    url: github:urosevicvuk/ynix
-    flake: false
-
-imports:
-  - ynix/dev/base
-  - ynix/dev/rust
 
 # Uncomment once you declare secrets in secretspec.toml:
 # secretspec:
