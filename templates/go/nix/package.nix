@@ -1,33 +1,16 @@
-{
-  lib,
-  stdenv,
-  buildGoModule,
-}:
+{ pkgs }:
 let
-  goMod = builtins.readFile ../go.mod;
-  modMatch = builtins.match ".*module[[:space:]]+([^\n[:space:]]+).*" goMod;
-  pname = if modMatch != null then baseNameOf (builtins.head modMatch) else "app";
-
-  fs = lib.fileset;
-  src = fs.toSource {
-    root = ../.;
-    fileset = fs.unions [
-      (fs.fileFilter (file: file.hasExt "go") ../.)
-      ../go.mod
-      (fs.maybeMissing ../go.sum)
-    ];
-  };
+  pname = "app"; # Match your go.mod binary name
 in
-buildGoModule {
-  inherit pname src;
+pkgs.buildGoModule {
+  inherit pname;
   version = "0.1.0";
+  src = ../.;
 
-  # Set to lib.fakeHash (then replace with the reported hash) once external Go deps are added.
+  # Set to pkgs.lib.fakeHash (then replace with the reported hash) once external Go deps are added.
   vendorHash = null;
 
-  checkFlags = lib.optionals stdenv.hostPlatform.isLinux [ "-race" ];
+  checkFlags = [ "-race" ];
 
-  meta = {
-    mainProgram = pname;
-  };
+  meta.mainProgram = pname;
 }

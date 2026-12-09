@@ -1,8 +1,6 @@
-{
-  stdenvNoCC,
-}:
-# Replace with your language builder (e.g. buildGoModule, stdenv.mkDerivation, writeNuBin, etc.).
-stdenvNoCC.mkDerivation {
+{ pkgs }:
+# Replace with your language builder (e.g. buildGoModule, stdenv.mkDerivation, etc.).
+pkgs.stdenvNoCC.mkDerivation {
   pname = "app";
   version = "0.1.0";
 
@@ -19,7 +17,5 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  meta = {
-    mainProgram = "app";
-  };
+  meta.mainProgram = "app";
 }

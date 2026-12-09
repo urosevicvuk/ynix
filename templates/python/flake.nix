@@ -1,5 +1,5 @@
 {
-  description = "Python project (flake-parts + uv/ruff/ty + container image)";
+  description = "Python project";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -8,8 +8,6 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-
-    systems.url = "github:nix-systems/default";
 
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
@@ -20,23 +18,22 @@
   outputs =
     inputs@{ flake-parts, ... }:
     let
-      hasPyproject = builtins.pathExists ./pyproject.toml;
+      # Change this one block to pin/bump Python across the entire repo (build, shell, uv, ty).
+      pythonOverlay = final: _prev: {
+        python3 = final.python314;
+        python3Packages = final.python314Packages;
+      };
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [ inputs.treefmt-nix.flakeModule ];
+      imports = [
+        inputs.flake-parts.flakeModules.easyOverlay
+        inputs.treefmt-nix.flakeModule
+      ];
 
-      systems = import inputs.systems;
-
-      flake.overlays.default =
-        final: prev:
-        prev.lib.optionalAttrs hasPyproject (
-          let
-            pkg = final.callPackage ./nix/package.nix { };
-          in
-          {
-            ${pkg.pname} = pkg;
-          }
-        );
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
 
       perSystem =
         {
@@ -44,36 +41,24 @@
           lib,
           pkgs,
           self',
+          system,
           ...
         }:
         let
-          pkg = pkgs.callPackage ./nix/package.nix { };
-
-          image = pkgs.dockerTools.buildLayeredImage {
-            name = pkg.pname;
-            tag = "latest";
-            contents = [
-              pkg
-              pkgs.cacert
-              pkgs.tzdata
-            ];
-            config = {
-              Entrypoint = [ (lib.getExe pkg) ];
-              Env = [
-                "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-                "TZDIR=${pkgs.tzdata}/share/zoneinfo"
-              ];
-            };
-          };
+          pkg = import ./nix/package.nix { inherit pkgs; };
         in
         {
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system;
+            overlays = [ pythonOverlay ];
+          };
+
+          overlayAttrs = {
+            ${pkg.pname} = pkg;
+          };
+
           treefmt = {
             projectRootFile = "flake.nix";
-            settings.global.excludes = [
-              ".direnv/**"
-              ".jj/**"
-              ".venv/**"
-            ];
             programs = {
               nixfmt.enable = true;
               ruff-format.enable = true;
@@ -81,30 +66,33 @@
             };
           };
 
-          packages = lib.optionalAttrs hasPyproject (
-            {
-              default = pkg;
-            }
-            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-              inherit image;
-            }
-          );
+          packages = {
+            default = pkg;
+            image = pkgs.dockerTools.buildLayeredImage {
+              name = pkg.pname;
+              tag = "latest";
+              contents = [
+                pkg
+                pkgs.cacert
+              ];
+              config.Entrypoint = [ (lib.getExe pkg) ];
+            };
+          };
 
-          devShells.default = pkgs.callPackage ./nix/shell.nix {
+          devShells.default = import ./nix/shell.nix {
+            inherit pkgs;
             treefmt = config.treefmt.build.wrapper;
           };
 
           checks = {
-            devShell = self'.devShells.default;
-          }
-          // lib.optionalAttrs hasPyproject {
             build = pkg;
-            ruff = pkgs.runCommand "${pkg.pname}-ruff" { nativeBuildInputs = [ pkgs.ruff ]; } ''
-              ruff check --no-cache ${pkg.passthru.src}
+            devShell = self'.devShells.default;
+            ruff = pkgs.runCommand "ruff-check" { nativeBuildInputs = [ pkgs.ruff ]; } ''
+              ruff check --no-cache ${./.}
               touch $out
             '';
-            ty = pkgs.runCommand "${pkg.pname}-ty" { nativeBuildInputs = [ pkgs.ty ]; } ''
-              ty check --python ${lib.getExe pkg.passthru.pythonEnv} ${pkg.passthru.src}
+            ty = pkgs.runCommand "ty-check" { nativeBuildInputs = [ pkgs.ty ]; } ''
+              ty check --python ${lib.getExe pkgs.python3} ${./.}
               touch $out
             '';
           };

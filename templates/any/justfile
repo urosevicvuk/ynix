@@ -4,26 +4,22 @@ set shell := ["nu", "-c"]
 default:
     @just --list
 
-# Format all files with treefmt
+# Format all files
 fmt:
     treefmt
 
-# Verify formatting without modifying files
+# Check formatting without modifying files
 fmt-check:
     treefmt --fail-on-change --no-cache
 
-# Build the default package via Nix
+# Build package via Nix
 build:
     nix build --print-build-logs
 
-# Build the OCI container image via Nix
+# Build OCI container image via Nix
 image:
     nix build .#image --print-build-logs
 
-# Run local checks
-ci: fmt-check
-    print $"(ansi green_bold)All local CI checks passed.(ansi reset)"
-
-# Run full hermetic Nix flake checks (matches GitHub Actions)
-nix-check:
+# Run all Nix flake checks (matches CI)
+check:
     nix flake check --print-build-logs

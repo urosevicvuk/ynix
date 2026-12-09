@@ -1,20 +1,9 @@
 {
-  lib,
-  mkShell,
-  delve,
-  go,
-  gofumpt,
-  golangci-lint,
-  gopls,
-  gotestsum,
-  govulncheck,
-  just,
-  nushell,
-  taplo,
-  treefmt ? null,
+  pkgs,
+  treefmt,
 }:
-mkShell {
-  packages = [
+pkgs.mkShell {
+  packages = with pkgs; [
     delve
     go
     gofumpt
@@ -25,6 +14,6 @@ mkShell {
     just
     nushell
     taplo
-  ]
-  ++ lib.optional (treefmt != null) treefmt;
+    treefmt
+  ];
 }

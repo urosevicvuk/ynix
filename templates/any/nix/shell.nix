@@ -1,16 +1,12 @@
 {
-  lib,
-  mkShell,
-  just,
-  nushell,
-  taplo,
-  treefmt ? null,
+  pkgs,
+  treefmt,
 }:
-mkShell {
-  packages = [
+pkgs.mkShell {
+  packages = with pkgs; [
     just
     nushell
     taplo
-  ]
-  ++ lib.optional (treefmt != null) treefmt;
+    treefmt
+  ];
 }
