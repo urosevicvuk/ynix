@@ -45,6 +45,7 @@
             cargo.allFeatures = true;
           };
           nixd.command = "${pkgs.nixd}/bin/nixd";
+          just-lsp.command = "${pkgs.just-lsp}/bin/just-lsp";
           ty = {
             command = "ty";
             args = [ "server" ];
@@ -93,6 +94,10 @@
           {
             name = "nu";
             auto-format = false;
+          }
+          {
+            name = "just";
+            language-servers = [ "just-lsp" ];
           }
         ];
       };

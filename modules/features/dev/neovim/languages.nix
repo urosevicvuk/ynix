@@ -11,11 +11,13 @@
 
       go = {
         enable = true;
+        lsp.enable = false; # resolved from devShell PATH in lsp.nix
         format.enable = true;
         dap.enable = true;
       };
       rust = {
         enable = true;
+        lsp.enable = false; # resolved from devShell PATH in lsp.nix
         format.enable = true;
         dap.enable = true;
       };
@@ -26,6 +28,7 @@
       };
       python = {
         enable = true;
+        lsp.enable = false; # resolved from devShell PATH (ty + ruff) in lsp.nix
         format.enable = true;
         dap.enable = true;
       };

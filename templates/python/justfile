@@ -22,9 +22,7 @@ check-type:
 
 # Run pytest (when tests/ exists)
 check-test:
-    if ("tests" | path exists) {
-      python -m pytest
-    }
+    if ("tests" | path exists) { python -m pytest }
 
 # Run all fast local checks
 check-local: check-fmt check-lint check-type check-test

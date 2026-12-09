@@ -52,6 +52,39 @@
         servers =
           lib.mapAttrs (_: cmd: {cmd = lib.mkForce cmd;}) lspFromDevShell
           // {
+            # DevShell-driven LSPs (resolved from PATH via direnv, zero Nix store hardcoding).
+            rust-analyzer = {
+              enable = true;
+              cmd = ["rust-analyzer"];
+              filetypes = ["rust"];
+              root_markers = ["Cargo.toml" "rust-project.json" ".git"];
+              settings."rust-analyzer" = {
+                check.command = "clippy";
+                cargo.allFeatures = true;
+              };
+            };
+
+            gopls = {
+              enable = true;
+              cmd = ["gopls"];
+              filetypes = ["go" "gomod" "gowork" "gotmpl"];
+              root_markers = ["go.work" "go.mod" ".git"];
+            };
+
+            ty = {
+              enable = true;
+              cmd = ["ty" "server"];
+              filetypes = ["python"];
+              root_markers = ["pyproject.toml" "ty.toml" ".git"];
+            };
+
+            ruff = {
+              enable = true;
+              cmd = ["ruff" "server"];
+              filetypes = ["python"];
+              root_markers = ["pyproject.toml" "ruff.toml" ".ruff.toml" ".git"];
+            };
+
             clangd.filetypes = lib.mkForce ["c" "cpp" "objc" "objcpp" "cuda"];
 
             protols = {
@@ -59,6 +92,13 @@
               cmd = ["${pkgs.protols}/bin/protols"];
               filetypes = ["proto"];
               root_markers = ["protols.toml" ".git"];
+            };
+
+            just-lsp = {
+              enable = true;
+              cmd = ["${pkgs.just-lsp}/bin/just-lsp"];
+              filetypes = ["just"];
+              root_markers = ["justfile" "Justfile" ".git"];
             };
           };
       };
@@ -68,7 +108,10 @@
         fold = true;
         highlight.enable = true;
         indent.enable = false;
-        grammars = [pkgs.vimPlugins.nvim-treesitter.builtGrammars.proto];
+        grammars = with pkgs.vimPlugins.nvim-treesitter.builtGrammars; [
+          proto
+          just
+        ];
         context = {
           enable = true;
           setupOpts = {

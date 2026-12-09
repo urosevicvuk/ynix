@@ -18,6 +18,7 @@ check-lint:
 
 # Run tests via nextest (plus doc-tests for lib crates)
 check-test:
+    #!/usr/bin/env nu
     cargo nextest run --no-tests=pass
     let has_lib = (
       cargo metadata --no-deps --format-version 1
@@ -33,9 +34,7 @@ check-test:
 
 # Audit dependencies via cargo-deny (when deny.toml exists)
 check-audit:
-    if ("deny.toml" | path exists) {
-      cargo deny check
-    }
+    if ("deny.toml" | path exists) { cargo deny check }
 
 # Run all fast local checks
 check-local: check-fmt check-lint check-test check-audit
