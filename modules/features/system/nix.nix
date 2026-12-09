@@ -71,6 +71,7 @@
 
   flake.homeModules.nix = { pkgs, ... }: {
     home.packages = with pkgs; [
+      attic-client
       nix-diff
       nix-fast-build
       nix-output-monitor

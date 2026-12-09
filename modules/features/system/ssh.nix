@@ -35,6 +35,9 @@
       };
     };
 
-    home.packages = [pkgs.waypipe];
+    home.packages = with pkgs; [
+      waypipe
+      openssl
+    ];
   };
 }
