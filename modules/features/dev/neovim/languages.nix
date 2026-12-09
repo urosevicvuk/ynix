@@ -49,7 +49,10 @@
 
       nix = {
         enable = true;
-        format.enable = true;
+        format = {
+          enable = true;
+          type = ["nixfmt"];
+        };
       };
       yaml.enable = true;
       json = {

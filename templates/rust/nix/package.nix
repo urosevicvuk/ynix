@@ -1,6 +1,6 @@
 {
-  pkgs,
   craneLib,
+  pkg-config,
 }:
 let
   src = craneLib.cleanCargoSource ../.;
@@ -12,7 +12,7 @@ let
     strictDeps = true;
 
     # Build-time tools (e.g. pkg-config, protobuf)
-    nativeBuildInputs = [ pkgs.pkg-config ];
+    nativeBuildInputs = [ pkg-config ];
 
     # Native runtime libraries (e.g. openssl, sqlite)
     buildInputs = [ ];
@@ -24,6 +24,9 @@ craneLib.buildPackage (
   commonArgs
   // {
     inherit cargoArtifacts;
+    passthru = {
+      inherit commonArgs cargoArtifacts;
+    };
     meta.mainProgram = meta.pname;
   }
 )

@@ -9,19 +9,15 @@ fmt:
     treefmt
 
 # Check formatting without modifying files
-fmt-check:
+check-fmt:
     treefmt --fail-on-change --no-cache
 
-# Fast cargo check across all targets
-check:
-    cargo check --all-targets --all-features
-
-# Clippy with warnings denied
-lint:
+# Run clippy with warnings denied
+check-lint:
     cargo clippy --all-targets --all-features -- -D warnings
 
 # Run tests via nextest (plus doc-tests for lib crates)
-test:
+check-test:
     cargo nextest run --no-tests=pass
     let has_lib = (
       cargo metadata --no-deps --format-version 1
@@ -36,23 +32,23 @@ test:
     }
 
 # Audit dependencies via cargo-deny (when deny.toml exists)
-audit:
+check-audit:
     if ("deny.toml" | path exists) {
       cargo deny check
     }
 
-# Build release binary
-build:
-    cargo build --release
-
-# Build OCI container image via Nix
-image:
-    nix build .#image --print-build-logs
-
 # Run all fast local checks
-ci: fmt-check lint test audit
+check-local: check-fmt check-lint check-test check-audit
     print $"(ansi green_bold)All local checks passed.(ansi reset)"
 
-# Run full Nix flake checks (matches GitHub Actions)
-nix-check:
+# Run full hermetic Nix flake checks (matches CI)
+check:
     nix flake check --print-build-logs
+
+# Build the Nix package
+build:
+    nix build --print-build-logs
+
+# Build the OCI container image stream (load with: ./result | podman load)
+image:
+    nix build .#image --print-build-logs

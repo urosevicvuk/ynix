@@ -1,11 +1,15 @@
 {
   pkgs,
+  go,
   treefmt,
 }:
 pkgs.mkShell {
-  packages = with pkgs; [
-    delve
+  packages = [
     go
+    treefmt
+  ]
+  ++ (with pkgs; [
+    delve
     gofumpt
     golangci-lint
     gopls
@@ -14,6 +18,5 @@ pkgs.mkShell {
     just
     nushell
     taplo
-    treefmt
-  ];
+  ]);
 }

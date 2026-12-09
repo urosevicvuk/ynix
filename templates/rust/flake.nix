@@ -22,87 +22,101 @@
     crane.url = "github:ipetkov/crane";
   };
 
-  outputs = inputs @ {flake-parts, ...}:
-    flake-parts.lib.mkFlake {inherit inputs;} {
-      imports = [
-        inputs.flake-parts.flakeModules.easyOverlay
-        inputs.treefmt-nix.flakeModule
-      ];
+  outputs =
+    inputs@{ flake-parts, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [ inputs.treefmt-nix.flakeModule ];
 
       systems = [
         "x86_64-linux"
         "aarch64-linux"
       ];
 
-      perSystem = {
-        config,
-        lib,
-        pkgs,
-        self',
-        system,
-        ...
-      }: let
-        rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
-        craneLib = (inputs.crane.mkLib pkgs).overrideToolchain rustToolchain;
-        pkg = import ./nix/package.nix {inherit pkgs craneLib;};
-      in {
-        _module.args.pkgs = import inputs.nixpkgs {
-          inherit system;
-          overlays = [inputs.rust-overlay.overlays.default];
-        };
-
-        overlayAttrs = {
-          ${pkg.pname} = pkg;
-        };
-
-        treefmt = {
-          projectRootFile = "flake.nix";
-          programs = {
-            nixfmt.enable = true;
-            rustfmt = {
-              enable = true;
-              package = rustToolchain;
-            };
-            taplo.enable = true;
+      perSystem =
+        {
+          config,
+          lib,
+          pkgs,
+          self',
+          system,
+          ...
+        }:
+        let
+          rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+          craneLib = (inputs.crane.mkLib pkgs).overrideToolchain rustToolchain;
+          pkg = pkgs.callPackage ./nix/package.nix { inherit craneLib; };
+        in
+        {
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system;
+            overlays = [ inputs.rust-overlay.overlays.default ];
           };
-        };
 
-        packages = {
-          default = pkg;
-          image = pkgs.dockerTools.buildLayeredImage {
-            name = pkg.pname;
-            tag = "latest";
-            contents = [
-              pkg
-              pkgs.cacert
+          treefmt = {
+            projectRootFile = "flake.nix";
+            settings.global.excludes = [
+              ".direnv/**"
+              ".jj/**"
+              "target/**"
             ];
-            config.Entrypoint = [(lib.getExe pkg)];
+            programs = {
+              nixfmt.enable = true;
+              rustfmt = {
+                enable = true;
+                package = rustToolchain;
+              };
+              taplo.enable = true;
+            };
           };
-        };
 
-        devShells.default = import ./nix/shell.nix {
-          inherit pkgs rustToolchain;
-          treefmt = config.treefmt.build.wrapper;
-        };
+          packages = {
+            default = pkg;
+            image = pkgs.dockerTools.streamLayeredImage {
+              name = pkg.pname;
+              tag = pkg.version;
+              contents = [
+                pkg
+                pkgs.cacert
+                pkgs.tzdata
+              ];
+              config = {
+                Entrypoint = [ (lib.getExe pkg) ];
+                Env = [
+                  "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+                  "TZDIR=${pkgs.tzdata}/share/zoneinfo"
+                ];
+              };
+            };
+          };
 
-        checks =
-          {
+          devShells.default = import ./nix/shell.nix {
+            inherit pkgs rustToolchain;
+            treefmt = config.treefmt.build.wrapper;
+            extraNativeBuildInputs = lib.optionals (builtins.pathExists ./Cargo.toml) pkg.passthru.commonArgs.nativeBuildInputs;
+            extraBuildInputs = lib.optionals (builtins.pathExists ./Cargo.toml) pkg.passthru.commonArgs.buildInputs;
+          };
+
+          checks = {
             build = pkg;
             devShell = self'.devShells.default;
-            clippy = craneLib.cargoClippy {
-              src = craneLib.cleanCargoSource ./.;
-              inherit (pkg) cargoArtifacts;
-              cargoClippyExtraArgs = "--all-targets --all-features -- --deny warnings";
-            };
-            nextest = craneLib.cargoNextest {
-              src = craneLib.cleanCargoSource ./.;
-              inherit (pkg) cargoArtifacts;
-              cargoNextestExtraArgs = "--no-tests=pass";
-            };
+            clippy = craneLib.cargoClippy (
+              pkg.passthru.commonArgs
+              // {
+                inherit (pkg.passthru) cargoArtifacts;
+                cargoClippyExtraArgs = "--all-targets --all-features -- --deny warnings";
+              }
+            );
+            nextest = craneLib.cargoNextest (
+              pkg.passthru.commonArgs
+              // {
+                inherit (pkg.passthru) cargoArtifacts;
+                cargoNextestExtraArgs = "--no-tests=pass";
+              }
+            );
           }
           // lib.optionalAttrs (builtins.pathExists ./deny.toml) {
-            deny = craneLib.cargoDeny {src = craneLib.cleanCargoSource ./.;};
+            deny = craneLib.cargoDeny { inherit (pkg.passthru.commonArgs) src; };
           };
-      };
+        };
     };
 }

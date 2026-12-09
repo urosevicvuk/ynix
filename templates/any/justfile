@@ -9,17 +9,21 @@ fmt:
     treefmt
 
 # Check formatting without modifying files
-fmt-check:
+check-fmt:
     treefmt --fail-on-change --no-cache
 
-# Build package via Nix
+# Run all fast local checks
+check-local: check-fmt
+    print $"(ansi green_bold)All local checks passed.(ansi reset)"
+
+# Run full hermetic Nix flake checks (matches CI)
+check:
+    nix flake check --print-build-logs
+
+# Build the Nix package
 build:
     nix build --print-build-logs
 
-# Build OCI container image via Nix
+# Build the OCI container image stream (load with: ./result | podman load)
 image:
     nix build .#image --print-build-logs
-
-# Run all Nix flake checks (matches CI)
-check:
-    nix flake check --print-build-logs

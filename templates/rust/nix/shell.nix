@@ -2,6 +2,8 @@
   pkgs,
   rustToolchain,
   treefmt,
+  extraNativeBuildInputs ? [ ],
+  extraBuildInputs ? [ ],
 }:
 let
   targetEnv = pkgs.stdenv.hostPlatform.rust.cargoEnvVarTarget;
@@ -10,21 +12,25 @@ let
   '';
 in
 pkgs.mkShell {
-  packages = with pkgs; [
-    rustToolchain
-    bacon
-    cargo-deny
-    cargo-expand
-    cargo-nextest
-    clang
-    just
-    mold
-    nushell
-    pkg-config
-    sccache
-    taplo
-    treefmt
-  ];
+  nativeBuildInputs =
+    (with pkgs; [
+      rustToolchain
+      bacon
+      cargo-deny
+      cargo-expand
+      cargo-nextest
+      clang
+      just
+      mold
+      nushell
+      pkg-config
+      sccache
+      taplo
+      treefmt
+    ])
+    ++ extraNativeBuildInputs;
+
+  buildInputs = extraBuildInputs;
 
   env = {
     CARGO_NET_GIT_FETCH_WITH_CLI = "true";

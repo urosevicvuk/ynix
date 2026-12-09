@@ -1,6 +1,8 @@
-{ pkgs }:
+{
+  stdenvNoCC,
+}:
 # Replace with your language builder (e.g. buildGoModule, stdenv.mkDerivation, etc.).
-pkgs.stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation {
   pname = "app";
   version = "0.1.0";
 

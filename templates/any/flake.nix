@@ -18,10 +18,7 @@
   outputs =
     inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [
-        inputs.flake-parts.flakeModules.easyOverlay
-        inputs.treefmt-nix.flakeModule
-      ];
+      imports = [ inputs.treefmt-nix.flakeModule ];
 
       systems = [
         "x86_64-linux"
@@ -37,15 +34,15 @@
           ...
         }:
         let
-          pkg = import ./nix/package.nix { inherit pkgs; };
+          pkg = pkgs.callPackage ./nix/package.nix { };
         in
         {
-          overlayAttrs = {
-            ${pkg.pname} = pkg;
-          };
-
           treefmt = {
             projectRootFile = "flake.nix";
+            settings.global.excludes = [
+              ".direnv/**"
+              ".jj/**"
+            ];
             programs = {
               nixfmt.enable = true;
               taplo.enable = true;
@@ -54,14 +51,21 @@
 
           packages = {
             default = pkg;
-            image = pkgs.dockerTools.buildLayeredImage {
+            image = pkgs.dockerTools.streamLayeredImage {
               name = pkg.pname;
-              tag = "latest";
+              tag = pkg.version;
               contents = [
                 pkg
                 pkgs.cacert
+                pkgs.tzdata
               ];
-              config.Entrypoint = [ (lib.getExe pkg) ];
+              config = {
+                Entrypoint = [ (lib.getExe pkg) ];
+                Env = [
+                  "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+                  "TZDIR=${pkgs.tzdata}/share/zoneinfo"
+                ];
+              };
             };
           };
 

@@ -17,17 +17,8 @@
 
   outputs =
     inputs@{ flake-parts, ... }:
-    let
-      # Change this one line to pin/bump Go across the entire repo (build, shell, tools).
-      goOverlay = final: _prev: {
-        go = final.go_1_27;
-      };
-    in
     flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [
-        inputs.flake-parts.flakeModules.easyOverlay
-        inputs.treefmt-nix.flakeModule
-      ];
+      imports = [ inputs.treefmt-nix.flakeModule ];
 
       systems = [
         "x86_64-linux"
@@ -40,24 +31,22 @@
           lib,
           pkgs,
           self',
-          system,
           ...
         }:
         let
-          pkg = import ./nix/package.nix { inherit pkgs; };
+          # Pin Go locally (no top-level overlay -> zero nixpkgs cache misses).
+          go = pkgs.go_1_27;
+          buildGoModule = pkgs.buildGo127Module;
+
+          pkg = pkgs.callPackage ./nix/package.nix { inherit buildGoModule; };
         in
         {
-          _module.args.pkgs = import inputs.nixpkgs {
-            inherit system;
-            overlays = [ goOverlay ];
-          };
-
-          overlayAttrs = {
-            ${pkg.pname} = pkg;
-          };
-
           treefmt = {
             projectRootFile = "flake.nix";
+            settings.global.excludes = [
+              ".direnv/**"
+              ".jj/**"
+            ];
             programs = {
               gofumpt.enable = true;
               nixfmt.enable = true;
@@ -67,19 +56,26 @@
 
           packages = {
             default = pkg;
-            image = pkgs.dockerTools.buildLayeredImage {
+            image = pkgs.dockerTools.streamLayeredImage {
               name = pkg.pname;
-              tag = "latest";
+              tag = pkg.version;
               contents = [
                 pkg
                 pkgs.cacert
+                pkgs.tzdata
               ];
-              config.Entrypoint = [ (lib.getExe pkg) ];
+              config = {
+                Entrypoint = [ (lib.getExe pkg) ];
+                Env = [
+                  "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+                  "TZDIR=${pkgs.tzdata}/share/zoneinfo"
+                ];
+              };
             };
           };
 
           devShells.default = import ./nix/shell.nix {
-            inherit pkgs;
+            inherit pkgs go;
             treefmt = config.treefmt.build.wrapper;
           };
 

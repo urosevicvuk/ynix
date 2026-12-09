@@ -1,23 +1,41 @@
 {
   pkgs,
+  python,
   treefmt,
+  editableVenv ? null,
 }:
 pkgs.mkShell {
-  packages = with pkgs; [
+  packages = [
+    (if editableVenv != null then editableVenv else python)
+    treefmt
+  ]
+  ++ (with pkgs; [
     just
     nushell
-    python3
     ruff
     taplo
     ty
     uv
-    treefmt
-  ];
+  ]);
 
   env = {
-    # Keep uv on Nix's pinned Python instead of downloading unpatched binaries.
-    UV_PYTHON_PREFERENCE = "only-system";
-    UV_PYTHON = pkgs.lib.getExe pkgs.python3;
     UV_PYTHON_DOWNLOADS = "never";
-  };
+  }
+  // (
+    if editableVenv != null then
+      {
+        UV_NO_SYNC = "1";
+        UV_PYTHON = "${editableVenv}/bin/python";
+      }
+    else
+      {
+        UV_PYTHON_PREFERENCE = "only-system";
+        UV_PYTHON = pkgs.lib.getExe python;
+      }
+  );
+
+  shellHook = pkgs.lib.optionalString (editableVenv != null) ''
+    unset PYTHONPATH
+    export REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  '';
 }
