@@ -97,6 +97,11 @@
     systems.url = "github:nix-systems/default-linux";
 
     import-tree.url = "github:vic/import-tree";
+
+    # Tangled (tangled.org): the spindle CI runner (features/server/spindle.nix).
+    # Own nixpkgs on purpose: its Go/Rust builds and microVM images are pinned
+    # against it upstream.
+    tangled.url = "git+https://tangled.org/@tangled.org/core?ref=refs/tags/v1.20.2";
   };
 
   outputs = inputs @ {flake-parts, ...}:
