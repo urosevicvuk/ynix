@@ -30,6 +30,7 @@
     home.packages = with pkgs; [
       kubectl
       kubectx
+      kubevirt # virtctl: VM consoles, disk uploads, live migrations (ykube bonfire)
     ];
 
   };

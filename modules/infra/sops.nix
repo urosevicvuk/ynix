@@ -40,6 +40,13 @@
           key_groups:
             - age:
                 - age18nfkzf6c32fnysaeuh64ryqj5dhm8j5f84rl50dc6yuevl87v9esn7nzqu
+        # bonfire: add its age key (ssh-to-age of its SSH host key) under
+        # yours after its first boot, then rebuild and
+        # `sops updatekeys secrets/bonfire/*.yaml`. See hosts/bonfire.
+        - path_regex: secrets/bonfire/.*\.yaml$
+          key_groups:
+            - age:
+                - age18nfkzf6c32fnysaeuh64ryqj5dhm8j5f84rl50dc6yuevl87v9esn7nzqu
         # firelink1-3: add each host's age key (ssh-to-age of its SSH host key)
         # here, then `sops updatekeys secrets/cluster/rke2.yaml`. See
         # secrets/cluster/README.md.
