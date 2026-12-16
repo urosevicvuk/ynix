@@ -40,8 +40,8 @@
           key_groups:
             - age:
                 - age18nfkzf6c32fnysaeuh64ryqj5dhm8j5f84rl50dc6yuevl87v9esn7nzqu
-        # bonfire: add its age key (ssh-to-age of its SSH host key) under
-        # yours after its first boot, then rebuild and
+        # bonfire1-3: add each one's age key (ssh-to-age of its SSH host key)
+        # under yours after its first boot, then rebuild and
         # `sops updatekeys secrets/bonfire/*.yaml`. See hosts/bonfire.
         - path_regex: secrets/bonfire/.*\.yaml$
           key_groups:

@@ -1,29 +1,31 @@
-# bonfire: a NixOS VM running inside ykube under KubeVirt (ykube
-# apps/system/platform/bonfire). The home for Nix-native work that shouldn't
-# be pinned to a firelink: first the Tangled spindle (features/server/
-# spindle.nix). It's an ordinary cluster workload, so a node drain
-# live-migrates it to another firelink.
+# bonfire1/2/3: NixOS VMs running inside ykube under KubeVirt (ykube
+# apps/system/platform/bonfire), one per firelink. The home for Nix-native
+# work that shouldn't be pinned to a host: the Tangled spindle on bonfire1
+# (features/server/spindle.nix), Nix builds on all three. They're ordinary
+# cluster workloads, so a node drain live-migrates its bonfire elsewhere.
 #
 # Lean on purpose: none of the desktop/`system` bundle, just SSH, Nix and
-# sops. Reached only over the tailnet (ykube exposes its SSH as
-# bonfire.<tailnet>.ts.net); no Tailscale inside.
+# sops. Reached only over the tailnet (ykube exposes each one's SSH as
+# bonfireN.<tailnet>.ts.net); no Tailscale inside.
 #
-# First boot (the disk is seeded once, then managed like any other host):
-#   1. nix build .#bonfire-image
-#        the seed: this config with the spindle off, as it has no secrets yet
-#   2. upload it into the VM's disk (ykube apps/system/platform/bonfire has
-#      the virtctl image-upload command); the VM boots as soon as it's in
-#   3. give bonfire its sops key: its SSH host key, as an age recipient
-#        ssh-keyscan -t ed25519 bonfire.<tailnet>.ts.net | ssh-to-age
+# First boot (the disks are seeded once, then managed like any other host):
+#   1. nom build '.#bonfire-image'
+#        the seed: the shared config below, no host name, no secrets
+#   2. upload it as ykube's seed disk (apps/system/platform/bonfire/seed.yaml
+#      has the virtctl command); the three VMs get clones of it and boot
+#   3. give each bonfire its sops key: its SSH host key, as an age recipient
+#        ssh-keyscan -t ed25519 bonfireN.<tailnet>.ts.net | ssh-to-age
 #      into the secrets/bonfire rule in infra/sops.nix, rebuild your machine
 #      so .sops.yaml updates, then create the spindle's secrets:
 #        sops secrets/bonfire/spindle.yaml   (keys: see spindle.nix)
-#   4. deploy; the spindle turns on because secrets/bonfire/spindle.yaml
-#      exists now (git add it first, flakes only see tracked files)
-#        nixos-rebuild switch --flake .#bonfire \
-#          --target-host vyke@bonfire.<tailnet>.ts.net --sudo
-# After that, only step 4. If the VM is ever rebuilt from a fresh seed, it
-# has a new host key: redo step 3 (sops updatekeys).
+#      (or `sops updatekeys secrets/bonfire/spindle.yaml` once it exists)
+#   4. deploy each; the spindle turns on (bonfire1) because
+#      secrets/bonfire/spindle.yaml exists now (git add it first, flakes only
+#      see tracked files)
+#        nh os switch . -H bonfireN \
+#          --target-host vyke@bonfireN.<tailnet>.ts.net --ask
+# After that, only step 4. If a bonfire's disk is ever re-cloned from the
+# seed, it has a new host key: redo step 3 for it (sops updatekeys).
 {
   self,
   inputs,
@@ -31,13 +33,38 @@
   ...
 }: let
   spindleSecrets = ../../../secrets/bonfire/spindle.yaml;
+
+  mkBonfire = name: extra:
+    inputs.nixpkgs.lib.nixosSystem {
+      modules = [
+        self.nixosModules.bonfire
+        {networking.hostName = name;}
+        extra
+      ];
+    };
 in {
-  flake.nixosConfigurations.bonfire = inputs.nixpkgs.lib.nixosSystem {
-    modules = [self.nixosModules.bonfire];
+  flake.nixosConfigurations = {
+    bonfire1 = mkBonfire "bonfire1" {
+      ynix.spindle = {
+        # Turns on once the spindle's secrets exist (step 3 above).
+        enable = builtins.pathExists spindleSecrets;
+        sopsFile = spindleSecrets;
+        # bonfire1 has 32 vCPUs / 64 GiB (ykube's VirtualMachine); the rest
+        # is for bonfire1 itself, builds and nixery containers.
+        microvm = {
+          vcpus = 24;
+          memoryMiB = 49152;
+        };
+      };
+    };
+    bonfire2 = mkBonfire "bonfire2" {};
+    bonfire3 = mkBonfire "bonfire3" {};
   };
 
+  # What every bonfire shares; the seed image is this alone.
   flake.nixosModules.bonfire = {
     lib,
+    pkgs,
     modulesPath,
     ...
   }: let
@@ -52,7 +79,7 @@ in {
     ];
 
     nixpkgs.hostPlatform = "x86_64-linux";
-    networking.hostName = "bonfire";
+    networking.hostName = lib.mkDefault "bonfire";
     time.timeZone = "Europe/Belgrade";
     system.stateVersion = "26.11";
     image.baseName = "bonfire";
@@ -85,8 +112,11 @@ in {
       ];
     };
     # Key-only logins, tailnet-only SSH, no password to type: deploys
-    # (nixos-rebuild --target-host --sudo) need sudo without one.
+    # (nh os switch --target-host) need sudo without one.
     security.sudo.wheelNeedsPassword = false;
+
+    # nh diffs the new system against the running one with dix on the target.
+    environment.systemPackages = [pkgs.dix];
 
     nix = {
       channel.enable = false;
@@ -95,7 +125,7 @@ in {
         trusted-users = [user];
         auto-optimise-store = true;
         # The attic cache by its in-cluster Service (cache.urosevicvuk.dev is
-        # tailnet-only, and bonfire isn't on the tailnet).
+        # tailnet-only, and the bonfires aren't on the tailnet).
         substituters = [
           "https://cache.nixos.org?priority=10"
           "http://attic.attic.svc.cluster.local:8080/ynix?priority=5"
@@ -118,26 +148,15 @@ in {
       age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
       defaultSopsFormat = "yaml";
     };
-
-    ynix.spindle = {
-      # Turns on once bonfire's secrets exist (step 3 above).
-      enable = builtins.pathExists spindleSecrets;
-      sopsFile = spindleSecrets;
-      # bonfire has 16 vCPUs / 48 GiB (ykube's VirtualMachine); the rest is
-      # for bonfire itself and nixery containers.
-      microvm = {
-        vcpus = 12;
-        memoryMiB = 32768;
-      };
-    };
   };
 
   perSystem = {system, ...}: {
     packages = lib.optionalAttrs (system == "x86_64-linux") {
-      # The seed disk: bonfire with the spindle off (no secrets yet).
+      # The seed disk: the shared config only (host name "bonfire", no
+      # secrets). Each clone becomes bonfire1/2/3 on its first deploy.
       bonfire-image =
-        (self.nixosConfigurations.bonfire.extendModules {
-          modules = [{ynix.spindle.enable = lib.mkForce false;}];
+        (inputs.nixpkgs.lib.nixosSystem {
+          modules = [self.nixosModules.bonfire];
         }).config.system.build.image;
     };
   };

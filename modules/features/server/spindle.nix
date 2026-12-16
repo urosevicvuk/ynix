@@ -3,9 +3,9 @@
 # a repo) runs either in its own NixOS microVM under KVM (`engine: microvm`)
 # or in a Docker container built by nixery (`engine: nixery`).
 #
-# Runs on bonfire (hosts/bonfire), a NixOS VM under KubeVirt: microVMs there
+# Runs on bonfire1 (hosts/bonfire), a NixOS VM under KubeVirt: microVMs there
 # are nested VMs (the firelinks have kvm_intel nested=1), and Docker is
-# harmless because bonfire isn't a Kubernetes node.
+# harmless because bonfire1 isn't a Kubernetes node.
 #
 # Reached as https://spindle.urosevicvuk.dev through ykube's public gateway
 # (ykube apps/system/platform/bonfire).
