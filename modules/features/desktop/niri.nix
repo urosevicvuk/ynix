@@ -268,6 +268,11 @@
           block-out-from = "screencast";
         }
         {
+          matches = [{app-id = "^Element$";}];
+          open-on-workspace = "comms";
+          block-out-from = "screencast";
+        }
+        {
           matches = [
             {
               app-id = "^zen";
