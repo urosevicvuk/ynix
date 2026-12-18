@@ -7,18 +7,16 @@
 
   flake.homeModules.starship = {
     lib,
-    pkgs,
     config,
     ...
   }: let
     theme = config.theme.active;
     accent = theme.base0D;
     background-alt = theme.base01;
-    cfg = config.programs.starship;
   in {
     programs.starship = {
       enable = true;
-      enableNushellIntegration = true;
+      enableNushellIntegration = false;
       enableBashIntegration = true;
       enableZshIntegration = true;
       settings = {
@@ -75,20 +73,8 @@
       };
     };
 
-    programs.nushell = {
-      environmentVariables.STARSHIP_CONFIG = toString ((pkgs.formats.toml {}).generate "starship-nushell.toml" (
-        cfg.settings // {format = lib.removeSuffix "$character" cfg.settings.format;}
-      ));
-      extraEnv = ''
-        $env.PROMPT_INDICATOR_VI_INSERT = {||
-          if $env.LAST_EXIT_CODE == 0 { $"(ansi {fg: '${accent}'})❯(ansi reset) " } else { $"(ansi red)❯(ansi reset) " }
-        }
-        $env.PROMPT_INDICATOR_VI_NORMAL = {|| $"(ansi cyan)❮(ansi reset) " }
-      '';
-      extraConfig = lib.mkAfter ''
-        let starship_prompt = $env.PROMPT_COMMAND
-        $env.PROMPT_COMMAND = {|| (do $starship_prompt) + "\n" }
-      '';
-    };
+    home.activation.cleanupStaleStarshipNu = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      rm -f "$HOME/.local/share/nushell/vendor/autoload/starship.nu"
+    '';
   };
 }

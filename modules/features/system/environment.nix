@@ -16,7 +16,8 @@
         XDG_DATA_HOME = "$HOME/.local/share";
         NH_FLAKE = config.preferences.configDirectory;
         PASSWORD_STORE_DIR = "$HOME/.local/share/password-store";
-        EDITOR = "nvim";
+        EDITOR = "hx";
+        VISUAL = "hx";
         TERMINAL = config.preferences.terminal;
         BROWSER = lib.getExe inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
       };

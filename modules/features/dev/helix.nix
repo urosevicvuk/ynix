@@ -5,17 +5,28 @@
     home-manager.sharedModules = [ self.homeModules.helix ];
   };
 
-  flake.homeModules.helix = { pkgs, ... }: {
+  flake.homeModules.helix = { pkgs, lib, ... }: {
     programs.helix = {
       enable = true;
 
       settings = {
         editor = {
+          shell = [
+            (lib.getExe pkgs.nushell)
+            "-c"
+          ];
           line-number = "relative";
           cursorline = true;
           color-modes = true;
           true-color = true;
           bufferline = "multiple";
+          insert-final-newline = true;
+          trim-final-newlines = true;
+          trim-trailing-whitespace = true;
+          jump-label-alphabet = "fdsrevcxwaqz";
+          file-picker = {
+            hidden = false;
+          };
           end-of-line-diagnostics = "hint";
           inline-diagnostics = {
             cursor-line = "warning";
@@ -34,7 +45,31 @@
             render = true;
             character = "▏";
           };
+          whitespace = {
+            render.tab = "all";
+            characters.tab = "→";
+          };
           soft-wrap.enable = true;
+        };
+
+        keys = {
+          normal = {
+            D = "extend_to_line_end";
+            A-w = "move_next_sub_word_start";
+            A-b = "move_prev_sub_word_start";
+            A-e = "move_next_sub_word_end";
+            A-r = "reverse_selection_contents";
+          };
+          select = {
+            D = "extend_to_line_end";
+            A-w = "extend_next_sub_word_start";
+            A-b = "extend_prev_sub_word_start";
+            A-e = "extend_next_sub_word_end";
+            A-r = "reverse_selection_contents";
+          };
+          insert = {
+            A-r = "reverse_selection_contents";
+          };
         };
       };
 

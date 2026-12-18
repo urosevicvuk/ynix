@@ -7,7 +7,7 @@
     ...
   }: {
     users = {
-      defaultUserShell = pkgs.bash;
+      defaultUserShell = pkgs.bashInteractive;
       users.${config.preferences.username} = {
         isNormalUser = true;
         description = "${config.preferences.username}";
