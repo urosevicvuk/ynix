@@ -380,14 +380,13 @@
         $env.PROMPT_INDICATOR = {||
           let code = ($ans.exit_code? | default ($env.LAST_EXIT_CODE? | default 0))
           let fc = (__prompt_frame_color)
-          let arrow = if $code == 0 { $"(ansi {fg: '${accent}'})❯(ansi reset)" } else { $"(ansi {fg: '${red}'})❯(ansi reset)" }
+          let arrow = if $code == 0 { $"(ansi {fg: '${green}'})❯(ansi reset)" } else { $"(ansi {fg: '${red}'})❯(ansi reset)" }
           $"(ansi {fg: $fc})╰(ansi reset)($arrow) "
         }
         $env.PROMPT_INDICATOR_VI_INSERT = $env.PROMPT_INDICATOR
-        # Subtle aqua accent on `╰❮` in Helix normal mode
         $env.PROMPT_INDICATOR_VI_NORMAL = {||
-          let fc = if ($env.__IS_ROOT? | default false) { '${red}' } else { '${cyan}' }
-          $"(ansi {fg: $fc})╰❮(ansi reset) "
+          let fc = (__prompt_frame_color)
+          $"(ansi {fg: $fc})╰(ansi reset)(ansi {fg: '${dim}'})❮(ansi reset) "
         }
         $env.PROMPT_MULTILINE_INDICATOR = {|| $"(ansi {fg: (__prompt_frame_color)})│ (ansi reset)" }
 
@@ -475,9 +474,9 @@
 
             $env.config.max_last_result_size = 10mb
 
-            # Helix-mode selection highlight (follows active theme)
-            $env.config.color_config.selection = { bg: "${theme.base02}", attr: "normal" }
-            $env.config.color_config.selection_cursor = { attr: "normal" }
+            # Helix-mode selection highlight (Gruvbox orange so visual/select mode pops clearly)
+            $env.config.color_config.selection = { bg: "${theme.base09}", fg: "${theme.base00}", attr: "normal" }
+            $env.config.color_config.selection_cursor = { bg: "${theme.base09}", fg: "${theme.base00}", attr: "bold" }
 
             # Green/red booleans and live-colored hex strings (#RRGGBB / 0xRRGGBB) in tables
             $env.config.color_config.bool = {||
