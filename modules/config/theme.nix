@@ -1,14 +1,25 @@
-{self, ...}: {
-  flake.homeModules.theme = {lib, ...}: {
+{
+  self,
+  lib,
+  ...
+}: {
+  # One entry per file in ./themes/, merged into self.theme
+  options.flake.theme = lib.mkOption {
+    type = lib.types.lazyAttrsOf lib.types.attrs;
+    default = {};
+    description = "Available color themes, keyed by name";
+  };
+
+  config.flake.homeModules.theme = {lib, ...}: {
     options.theme.active = lib.mkOption {
       type = lib.types.attrs;
       description = "Active theme attrset (set by nixos module)";
     };
   };
 
-  flake.nixosModules.system.imports = [self.nixosModules.theme];
+  config.flake.nixosModules.system.imports = [self.nixosModules.theme];
 
-  flake.nixosModules.theme = {config, lib, ...}: let
+  config.flake.nixosModules.theme = {config, lib, ...}: let
     themeName = config.preferences.theme;
     activeTheme =
       self.theme.${themeName}
