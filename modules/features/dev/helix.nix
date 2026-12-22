@@ -76,6 +76,14 @@
     programs.helix = {
       enable = true;
 
+      extraPackages = with pkgs; [
+        dockerfile-language-server
+        helm-ls
+        markdown-oxide
+        terraform-ls
+        yaml-language-server
+      ];
+
       settings = {
         editor = {
           shell = [

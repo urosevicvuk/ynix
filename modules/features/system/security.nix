@@ -6,16 +6,9 @@
 
     security.sudo = {
       wheelNeedsPassword = true;
+      # No NOPASSWD rule for nixos-rebuild: `sudo nixos-rebuild --flake <any
+      # flake>` is root without a password, and nh doesn't go through it.
       extraRules = [
-        {
-          users = [config.preferences.username];
-          commands = [
-            {
-              command = "/run/current-system/sw/bin/nixos-rebuild";
-              options = ["NOPASSWD"];
-            }
-          ];
-        }
         {
           users = [config.preferences.username];
           commands = [

@@ -13,6 +13,22 @@
   in {
     imports = [inputs.stylix.nixosModules.stylix];
 
+    # Stylix master still says release "26.11" while nixos-unstable is 27.05,
+    # and two of its targets set options that have since been renamed (nvf's
+    # lualine.theme, HM's river.settings). Drop these once Stylix catches up:
+    #   - release checks: master *is* the right branch for unstable;
+    #   - nvf: we mkForce the nvf theme + lualine theme anyway (neovim/core.nix,
+    #     neovim/ui.nix), so the target only produced the warning;
+    #   - river: not used.
+    config.stylix.enableReleaseChecks = false;
+    config.home-manager.sharedModules = [
+      {
+        stylix.enableReleaseChecks = false;
+        stylix.targets.nvf.enable = false;
+        stylix.targets.river.enable = false;
+      }
+    ];
+
     config.stylix = {
       enable = true;
 

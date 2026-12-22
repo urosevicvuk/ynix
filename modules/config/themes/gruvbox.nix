@@ -36,6 +36,18 @@
     tmux-powerkit-theme = "gruvbox";
     tmux-powerkit-variant = "dark";
     opencode-theme = "gruvbox";
+    # A [section] of the spicetify Text theme's color.ini
+    spicetify-color-scheme = "Gruvbox";
+    # DankMaterialShell registry theme: `dir` under dms-plugin-registry/themes,
+    # `id` from its theme.json, `variant` as DMS stores it in registryThemeVariants
+    dms-theme = {
+      dir = "gruvbox-multi";
+      id = "gruvboxMulti";
+      variant.dark = {
+        accent = "blue";
+        flavor = "classic-medium-dark";
+      };
+    };
     stylix-polarity = "dark";
     stylix-wallpaper-url = "https://gruvbox-wallpapers.pages.dev/wallpapers/mix/wall.jpg";
     stylix-wallpaper-hash = "sha256-AyRt1FpaQR1hp9ERP+MRk4M58I0mzVsE7x9TtnBCSiw=";

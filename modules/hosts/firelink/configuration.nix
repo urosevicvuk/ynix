@@ -54,7 +54,7 @@
     };
 
     sops = {
-      age.sshKeyPaths = ["/home/vyke/.ssh/id_ed25519"];
+      age.sshKeyPaths = ["/home/${config.preferences.username}/.ssh/id_ed25519"];
       defaultSopsFormat = "yaml";
 
       secrets = {

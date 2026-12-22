@@ -2,6 +2,8 @@
   flake.nixosModules.apps.imports = [self.nixosModules.obsidian];
 
   flake.nixosModules.obsidian = {...}: {
+    preferences.autostart = ["obsidian"];
+
     home-manager.sharedModules = [self.homeModules.obsidian];
   };
 

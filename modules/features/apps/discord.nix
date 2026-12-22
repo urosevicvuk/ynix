@@ -6,6 +6,8 @@
   flake.nixosModules.apps.imports = [self.nixosModules.discord];
 
   flake.nixosModules.discord = {...}: {
+    preferences.autostart = ["discord"];
+
     home-manager.sharedModules = [self.homeModules.discord];
   };
 

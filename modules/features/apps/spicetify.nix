@@ -6,6 +6,8 @@
   flake.nixosModules.apps.imports = [self.nixosModules.spicetify];
 
   flake.nixosModules.spicetify = {pkgs, ...}: {
+    preferences.autostart = ["spotify"];
+
     home-manager.sharedModules = [self.homeModules.spotify];
 
     environment.systemPackages = with pkgs; [
@@ -43,7 +45,7 @@
       #};
 
       theme = lib.mkForce spicePkgs.themes.text;
-      colorScheme = lib.mkForce "Gruvbox";
+      colorScheme = lib.mkForce theme.spicetify-color-scheme;
 
       enabledExtensions = with spicePkgs.extensions; [
         adblock

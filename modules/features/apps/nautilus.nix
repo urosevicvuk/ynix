@@ -20,12 +20,5 @@
       p7zip
       unrar
     ];
-
-    home.file.".config/gtk-3.0/bookmarks".text = ''
-      file:///home/vyke/Downloads Downloads
-      file:///home/vyke/Pictures Pictures
-      file:///home/vyke/.config/nixos NixOS
-      file:///home/vyke/dev Development
-    '';
   };
 }

@@ -5,8 +5,23 @@
     home-manager.sharedModules = [self.homeModules.mime];
   };
 
-  flake.homeModules.mime = {lib, ...}:
+  flake.homeModules.mime = {
+    lib,
+    osConfig,
+    ...
+  }:
     with lib; let
+      inherit (osConfig.preferences) terminal;
+      # Desktop file of preferences.terminal, for the ones not named <cmd>.desktop
+      terminalDesktop =
+        {
+          ghostty = "com.mitchellh.ghostty.desktop";
+          wezterm = "org.wezfurlong.wezterm.desktop";
+          alacritty = "Alacritty.desktop";
+        }
+        .${terminal}
+        or "${terminal}.desktop";
+
       defaultApps = {
         browser = ["zen-beta.desktop"];
         text = ["dev.zed.Zed.desktop"];
@@ -16,7 +31,7 @@
         directory = ["org.gnome.Nautilus.desktop"];
         office = ["libreoffice.desktop"];
         pdf = ["org.pwmt.zathura.desktop"];
-        terminal = ["kitty.desktop"];
+        terminal = [terminalDesktop];
         discord = ["discord.desktop"];
         archive = ["org.gnome.FileRoller.desktop"];
       };

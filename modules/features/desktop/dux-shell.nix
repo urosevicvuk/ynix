@@ -50,7 +50,11 @@
     home-manager.sharedModules = [self.homeModules.dux-shell];
   };
 
-  flake.homeModules.dux-shell = {
+  flake.homeModules.dux-shell = {config, ...}: let
+    # Registry theme for the active ynix theme (modules/config/themes/*.nix)
+    dmsTheme = config.theme.active.dms-theme;
+    themeDir = "DankMaterialShell/themes/${dmsTheme.id}";
+  in {
     imports = [
       inputs.dms.homeModules.dank-material-shell
       inputs.dms-plugin-registry.homeModules.default
@@ -75,21 +79,14 @@
       quickCapture.enable = true;
     };
 
-    xdg.configFile."DankMaterialShell/themes/gruvboxMulti".source = "${inputs.dms-plugin-registry}/themes/gruvbox-multi";
+    xdg.configFile.${themeDir}.source = "${inputs.dms-plugin-registry}/themes/${dmsTheme.dir}";
 
-    programs.dank-material-shell.settings = builtins.fromJSON ''
+    # Theme keys come from the active ynix theme; the rest is the JSON DMS
+    # writes from its settings UI (paste a new export over it to update).
+    programs.dank-material-shell.settings =
+      builtins.fromJSON ''
       {
         "currentThemeName": "custom",
-        "customThemeFile": "/home/vyke/.config/dms/themes/gruvboxMulti.hm-backup/theme.json",
-        "registryThemeVariants": {
-          "gruvboxMaterial": "hard",
-          "gruvboxMulti": {
-            "dark": {
-              "accent": "blue",
-              "flavor": "classic-medium-dark"
-            }
-          }
-        },
         "radiusStrength": 50,
         "radiusMode": "scale",
         "wallpaperFillMode": "Fill",
@@ -676,7 +673,10 @@
         "barInsetPaddingSyncAll": true,
         "configVersion": 42
       }
-          
-    '';
+    ''
+      // {
+        customThemeFile = "${config.xdg.configHome}/${themeDir}/theme.json";
+        registryThemeVariants.${dmsTheme.id} = dmsTheme.variant;
+      };
   };
 }

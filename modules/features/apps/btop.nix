@@ -1,7 +1,9 @@
 {self, ...}: {
   flake.nixosModules.apps.imports = [self.nixosModules.btop];
 
-  flake.nixosModules.btop = {...}: {
+  flake.nixosModules.btop = {config, ...}: {
+    preferences.keymap."Mod+Alt+I" = "${config.preferences.terminal} -e btop";
+
     home-manager.sharedModules = [self.homeModules.btop];
   };
 

@@ -2,6 +2,7 @@
   flake.nixosModules.system.imports = [self.nixosModules.network];
 
   flake.nixosModules.network = {config, ...}: {
+    preferences.keymap."Mod+Alt+N" = "${config.preferences.terminal} -e nmtui";
 
     networking = {
       #wireless.iwd = {

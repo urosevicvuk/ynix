@@ -1,8 +1,8 @@
 {self, ...}: {
   flake.nixosModules.system.imports = [self.nixosModules.locale];
 
-  flake.nixosModules.locale = {...}: {
-    time.timeZone = "Europe/Belgrade";
+  flake.nixosModules.locale = {config, ...}: {
+    time.timeZone = config.preferences.timeZone;
     i18n.defaultLocale = "en_US.UTF-8";
     i18n.extraLocaleSettings = {
       LC_ADDRESS = "en_US.UTF-8";
@@ -14,14 +14,6 @@
       LC_PAPER = "en_US.UTF-8";
       LC_TELEPHONE = "en_US.UTF-8";
       LC_TIME = "en_US.UTF-8";
-    };
-    services.xserver = {
-      enable = true;
-      xkb = {
-        layout = "us,rs,rs";
-        variant = ",latinyz,yz";
-        options = "grp:alt_space_toggle";
-      };
     };
     console.keyMap = "us";
   };

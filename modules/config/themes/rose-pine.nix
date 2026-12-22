@@ -38,6 +38,12 @@
     tmux-powerkit-theme = "rose-pine";
     tmux-powerkit-variant = "main";
     opencode-theme = "rosepine";
+    spicetify-color-scheme = "RosePine";
+    dms-theme = {
+      dir = "rose-pine";
+      id = "rosePine";
+      variant = "rosePine"; # main; also "moon", "dawn"
+    };
     stylix-polarity = "dark";
     stylix-wallpaper-url = "https://raw.githubusercontent.com/rose-pine/wallpapers/main/illustration/leafy.png";
     stylix-wallpaper-hash = "sha256-/abJuAweceUFRRxe+V/uP00shgYrDOAS/vSzSS5OoDU=";

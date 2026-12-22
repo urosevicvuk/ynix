@@ -5,7 +5,10 @@
 }: {
   flake.nixosModules.shell.imports = [self.nixosModules.tmux];
 
-  flake.nixosModules.tmux = {...}: {
+  flake.nixosModules.tmux = {config, ...}: {
+    # A terminal attached to the last tmux session (continuum restores it).
+    preferences.autostart = ["${config.preferences.terminal} -e tmux a"];
+
     home-manager.sharedModules = [self.homeModules.tmux];
   };
 

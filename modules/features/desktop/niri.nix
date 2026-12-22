@@ -25,8 +25,10 @@
     pkgs,
     lib,
     config,
+    osConfig,
     ...
   }: let
+    prefs = osConfig.preferences;
     theme = config.theme.active;
     inherit
       (theme)
@@ -107,10 +109,21 @@
     caffeine = "${dms} inhibit toggle";
     mute = "${dms} notifications toggleDoNotDisturb";
 
-    zen = lib.getExe inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
-    helium = lib.getExe inputs.helium-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    inherit (prefs) terminal;
 
-    terminal = "kitty";
+    # preferences.autostart / preferences.keymap entries -> niri config.
+    # A package runs its main program, a string is a shell command.
+    toStartup = p:
+      if lib.isString p
+      then {sh = p;}
+      else {argv = [(lib.getExe p)];};
+    toBind = with config.lib.niri.actions;
+      v:
+        if lib.isString v
+        then {action = spawn-sh v;}
+        else if lib.isDerivation v
+        then {action = spawn (lib.getExe v);}
+        else v;
   in {
     home.packages = with pkgs; [
       qt5.qtwayland
@@ -152,21 +165,14 @@
         DIRENV_LOG_FORMAT = null;
       };
 
-      spawn-at-startup = [
-        # {command = ["noctalia-shell"];}
-        {command = ["xwayland-satellite"];}
-        {command = ["${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1"];}
-
-        {command = ["${pkgs.tailscale-systray}/bin/tailscale-systray"];}
-        {command = ["kdeconnect-indicator"];}
-        {command = ["bitwarden"];}
-
-        {command = [zen];}
-        {command = ["kitty" "-e" "tmux" "a"];}
-        {command = ["spotify"];}
-        {command = ["discord"];}
-        {command = ["obsidian"];}
-      ];
+      # Compositor plumbing first; apps come from preferences.autostart, which
+      # each feature module adds to (tailscale, zen, discord, tmux, ...).
+      spawn-at-startup =
+        [
+          {argv = ["xwayland-satellite"];}
+          {argv = ["${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1"];}
+        ]
+        ++ map toStartup prefs.autostart;
 
       cursor = {
         hide-when-typing = true;
@@ -324,7 +330,10 @@
         #}
       ];
 
-      binds = {
+      # App launchers come from preferences.keymap (set next to each app's
+      # module); mkMerge makes a key bound in both places an eval error
+      # instead of one silently winning.
+      binds = lib.mkMerge [(lib.mapAttrs (_: toBind) prefs.keymap) {
         #Core nav
         "Mod+Space".action = spawn-sh launcher;
         "Mod+Shift+Space".action = spawn-sh clipboard;
@@ -339,15 +348,6 @@
         "Mod+F".action = fullscreen-window;
 
         "Mod+Return".action = spawn terminal;
-        "Mod+Alt+D".action = spawn terminal "-e" "podman-tui";
-        "Mod+Alt+G".action = spawn terminal "-e" "gh-dash";
-        "Mod+Alt+I".action = spawn terminal "-e" "btop";
-        "Mod+Alt+Y".action = spawn terminal "-e" "yazi";
-        "Mod+Alt+V".action = spawn terminal "-e" "wiremix";
-        "Mod+Alt+B".action = spawn terminal "-e" "bluetuith";
-        "Mod+Alt+N".action = spawn terminal "-e" "nmtui";
-        "Mod+Alt+H".action = spawn helium;
-        "Mod+Alt+Z".action = spawn zen;
 
         "Mod+H".action = focus-column-left;
         "Mod+L".action = focus-column-right;
@@ -483,7 +483,7 @@
           action = spawn "sh" "-c" brightnessDown;
           allow-when-locked = true;
         };
-      };
+      }];
     };
   };
 }

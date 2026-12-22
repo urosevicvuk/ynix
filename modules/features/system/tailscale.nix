@@ -1,7 +1,14 @@
 {self, ...}: {
   flake.nixosModules.system.imports = [self.nixosModules.tailscale];
 
-  flake.nixosModules.tailscale = {config, ...}: {
+  flake.nixosModules.tailscale = {
+    config,
+    pkgs,
+    ...
+  }: {
+    # Tray icon; only started where a compositor reads preferences.autostart.
+    preferences.autostart = ["${pkgs.tailscale-systray}/bin/tailscale-systray"];
+
     services.tailscale = {
       enable = true;
       openFirewall = true;

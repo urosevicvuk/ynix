@@ -1,7 +1,9 @@
 {self, ...}: {
   flake.nixosModules.apps.imports = [self.nixosModules.yazi];
 
-  flake.nixosModules.yazi = {...}: {
+  flake.nixosModules.yazi = {config, ...}: {
+    preferences.keymap."Mod+Alt+Y" = "${config.preferences.terminal} -e yazi";
+
     home-manager.sharedModules = [self.homeModules.yazi];
   };
 

@@ -11,6 +11,7 @@
 
   flake.homeModules.sops = {
     config,
+    osConfig,
     pkgs,
     ...
   }: {
@@ -22,7 +23,7 @@
       ssh-to-age
     ];
 
-    home.file."${config.home.homeDirectory}/Projects/urosevicvuk/ynix/.sops.yaml".text = ''
+    home.file."${osConfig.preferences.configDirectory}/.sops.yaml".text = ''
       creation_rules:
         - path_regex: secrets/shared/.*\.yaml$
           key_groups:

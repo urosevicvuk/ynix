@@ -7,6 +7,8 @@
     ...
   }: 
   {
+    preferences.keymap."Mod+Alt+D" = "${config.preferences.terminal} -e podman-tui";
+
     virtualisation.podman = {
       enable = true;
       defaultNetwork.settings.dns_enabled = true;

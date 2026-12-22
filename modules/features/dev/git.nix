@@ -1,7 +1,9 @@
 {self, ...}: {
   flake.nixosModules.dev.imports = [self.nixosModules.git];
 
-  flake.nixosModules.git = {...}: {
+  flake.nixosModules.git = {config, ...}: {
+    preferences.keymap."Mod+Alt+G" = "${config.preferences.terminal} -e gh-dash";
+
     home-manager.sharedModules = [self.homeModules.git];
   };
 

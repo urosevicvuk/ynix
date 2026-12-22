@@ -8,7 +8,9 @@
 
   flake.homeModules.zsh = {
     pkgs,
+    lib,
     config,
+    osConfig,
     ...
   }: let
     theme = config.theme.active;
@@ -36,11 +38,14 @@
         extended = true;
       };
 
-      shellAliases = {
-        gitui = "lazygit";
-        ssh = "kitten ssh";
-        nix-shell = "nix-shell --command nu";
-      };
+      shellAliases =
+        {
+          gitui = "lazygit";
+          nix-shell = "nix-shell --command nu";
+        }
+        // lib.optionalAttrs (osConfig.preferences.terminal == "kitty") {
+          ssh = "kitten ssh";
+        };
 
       autosuggestion = {
         enable = true;
