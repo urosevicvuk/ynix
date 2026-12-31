@@ -38,6 +38,7 @@
       self.nixosModules.server
       self.nixosModules.sops
       self.nixosModules.mesh
+      self.nixosModules.uplink-bond
       self.nixosModules.remote-boot
 
       self.nixosModules.x3650m5
@@ -83,12 +84,10 @@
 
     hardware.rasdaemon.enable = true;
 
-    # The only node cabled to the router (until the switch): the mesh's
-    # gateway and STP root.
+    # STP root for the 25G mesh triangle.
     ynix.mesh = {
       address = "10.10.0.2";
       ports = ["ens4f0np0" "ens4f1np1"];
-      uplink = "eno1";
       stpPriority = 4096;
     };
 

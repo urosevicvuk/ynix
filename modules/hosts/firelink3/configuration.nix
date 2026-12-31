@@ -37,6 +37,7 @@
       self.nixosModules.server
       self.nixosModules.sops
       self.nixosModules.mesh
+      self.nixosModules.uplink-bond
       self.nixosModules.remote-boot
     ];
 
@@ -48,8 +49,6 @@
     ynix.mesh = {
       address = "10.10.0.3";
       ports = ["ens3f0np0" "ens3f1np1"];
-      # No LAN cable yet: out through firelink2.
-      gateway = "10.10.0.2";
     };
     # Must match the installer's /etc/nixos/configuration.nix.
     system.stateVersion = "26.05";
